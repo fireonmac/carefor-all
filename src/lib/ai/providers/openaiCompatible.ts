@@ -92,8 +92,12 @@ export class OpenAiCompatibleProvider implements TextGenerationProvider {
       headers.set('Authorization', `Bearer ${this.apiKey}`);
     }
 
+    const endpoint = `${this.baseUrl.replace(/\/$/, '')}/chat/completions`;
+    const isOpenAiSol = this.model === 'gpt-6.2-sol'
+      && new URL(endpoint).origin === 'https://api.openai.com';
+
     const response = await fetch(
-      `${this.baseUrl.replace(/\/$/, '')}/chat/completions`,
+      endpoint,
       {
         method: 'POST',
         headers,
@@ -101,7 +105,7 @@ export class OpenAiCompatibleProvider implements TextGenerationProvider {
           model: this.model,
           messages: request.messages,
           stream,
-          temperature: request.temperature,
+          ...(isOpenAiSol ? { reasoning_effort: 'medium' } : { temperature: request.temperature }),
         }),
         signal: request.signal,
       },

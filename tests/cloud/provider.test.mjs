@@ -24,6 +24,27 @@ test('Gemini-compatible request keeps results without an app token cap or timer'
   assert.equal(await provider().generateText(request), '합성 결과');
 });
 
+test('native OpenAI Sol uses medium reasoning without temperature for both request modes', async (t) => {
+  const sol = new OpenAiCompatibleProvider('https://api.openai.com/v1', 'gpt-6.2-sol', 'synthetic-key');
+  const modes = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://api.openai.com/v1/chat/completions');
+    const body = JSON.parse(options.body);
+    assert.equal(body.model, 'gpt-6.2-sol');
+    assert.equal(body.reasoning_effort, 'medium');
+    assert.equal(Object.hasOwn(body, 'temperature'), false);
+    modes.push(body.stream);
+    return body.stream
+      ? new Response('data: {"choices":[{"delta":{"content":"합성 결과"},"finish_reason":"stop"}]}\n\n')
+      : Response.json({ choices: [{ message: { content: '합성 결과' }, finish_reason: 'stop' }] });
+  });
+
+  const input = { ...request, temperature: 0.3 };
+  assert.equal(await sol.generateText(input), '합성 결과');
+  assert.equal(await text(await sol.streamText(input)), '합성 결과');
+  assert.deepEqual(modes, [false, true]);
+});
+
 test('split SSE, CRLF, Unicode, role-only chunks and DONE preserve text stream', async (t) => {
   const payload = 'data: {"choices":[{"delta":{"role":"assistant"}}]}\r\n\r\n' +
     'data: {"choices":[{"delta":{"content":"[인지] 색종이"}}]}\n\n' +
