@@ -105,7 +105,7 @@ export class OpenAiCompatibleProvider implements TextGenerationProvider {
           model: this.model,
           messages: request.messages,
           stream,
-          ...(isOpenAiSol ? { reasoning_effort: 'medium' } : { temperature: request.temperature }),
+          ...(isOpenAiSol ? { reasoning_effort: 'high' } : { temperature: request.temperature }),
         }),
         signal: request.signal,
       },

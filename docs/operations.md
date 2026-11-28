@@ -122,7 +122,7 @@ base URL은 해당 서비스 문서를 확인한다.
 OpenAI GPT-6.2 Sol을 사용할 때는 `AI_BASE_URL=https://api.openai.com/v1`,
 `AI_MODEL=gpt-6.2-sol`과 해당 OpenAI 프로젝트의 서버용 `AI_API_KEY`를 함께 설정한다.
 이 모델의 OpenAI 직접 호출에는 `temperature`를 보내지 않으며
-일일·주간 기록 모두 `reasoning_effort=medium`으로 시작한다.
+일일·주간 기록 모두 `reasoning_effort=high`로 호출한다.
 
 ## 검증
 
