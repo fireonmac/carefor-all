@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from 'next/link';
+import { RecordNavigationLink as Link, RecordNavigationProvider } from '@/components/RecordNavigation';
 import { AuthButton } from '@/components/AuthButton';
 
 export default function MainLayout({
@@ -8,7 +8,7 @@ export default function MainLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
+    <RecordNavigationProvider>
       <header className="fixed top-0 w-full border-b border-border bg-background/80 backdrop-blur-md z-50">
         <div className="max-w-5xl mx-auto px-6 sm:px-12 h-16 flex items-center justify-between">
           <Link
@@ -35,6 +35,6 @@ export default function MainLayout({
           <span className="text-muted-foreground text-sm tracking-widest font-light">고운마음시티주야간보호센터 <span className="opacity-30">|</span> 박정원</span>
         </div>
       </footer>
-    </>
+    </RecordNavigationProvider>
   );
 }

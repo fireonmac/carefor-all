@@ -5,7 +5,7 @@ import { TodayRecordView } from './_components/TodayRecordView';
 import { WeekSelector } from '@/features/recipients/components/WeekSelector';
 import { BackButton } from '@/components/BackButton';
 import { RecipientActions } from '@/features/recipients/components/RecipientActions';
-import Link from 'next/link';
+import { RecordNavigationLink as Link } from '@/components/RecordNavigation';
 import { Check } from 'lucide-react';
 
 import { getWeekData, getKSTDateStr } from '@/lib/dateUtils';

@@ -40,7 +40,7 @@ export function DraftReviewView({
               className={`text-xl pb-12 min-h-50 transition-all duration-500 ${loading && !draft[key] ? 'bg-muted animate-pulse text-foreground/80 border-border' : ''}`}
               value={draft[key]}
               placeholder={loading && !draft[key] ? `${label} 영역 작성을 준비하고 있습니다...` : ''}
-              readOnly={loading}
+              readOnly={loading || saving}
               maxLength={1000}
               onChange={(e) => onDraftChange({ ...draft, [key]: e.target.value })}
             />
@@ -54,7 +54,7 @@ export function DraftReviewView({
       <div className="flex justify-end gap-6 border-t border-border pt-8">
         <Button
           onClick={onDiscard}
-          disabled={loading}
+          disabled={loading || saving}
           variant="ghost"
         >
           다시 쓰기

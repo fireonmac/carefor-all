@@ -16,6 +16,7 @@ function formFixture(options = {}) {
   const effects = [];
   const notices = [];
   const speech = { busy: false, target: null, state: { phase: 'idle' }, ...options.speech };
+  let unsaved;
   let speechCancels = 0;
   let deliverSpeech;
   speech.cancel = () => {
@@ -25,6 +26,7 @@ function formFixture(options = {}) {
   };
   let active = options.active ?? [];
   const load = sourceLoader({
+    '@/components/RecordNavigation': { useUnsavedRecord(changed) { unsaved = changed; } },
     react: { ...React, useRef: value => ({ current: value }), useLayoutEffect() {}, useState: () => [active, next => { active = next; }], useEffect: callback => { effects.push(callback); } },
     'react-hook-form': {
       useForm: () => ({ control: {}, handleSubmit: (valid, invalid) => async () => {
@@ -52,7 +54,7 @@ function formFixture(options = {}) {
     '@/hooks/useToast': { useToast: () => ({ showSuccess() {}, showError(message) { notices.push({ kind: 'error', message }); }, showInfo(message) { notices.push({ kind: 'info', message }); } }) },
     './useSpeechInput': { useSpeechInput: onFinal => { deliverSpeech = onFinal; return speech; } },
     './useKeywordQueries': {
-      useGenerateDailyDraft: () => ({ draft: null, setDraft() {}, isGenerating: false, async generateDraft(input) { generations.push(input); } }),
+      useGenerateDailyDraft: () => ({ draft: options.draft ?? null, setDraft() {}, isGenerating: false, async generateDraft(input) { generations.push(input); } }),
       useSaveDailyRecordMutation: () => ({ isPending: false }),
     },
     '@/components/ui/accordion': { Accordion: Placeholder, AccordionItem: Placeholder, AccordionTrigger: Placeholder, AccordionContent: Placeholder },
@@ -60,7 +62,7 @@ function formFixture(options = {}) {
     '@/components/ui/input': { Input: Placeholder },
     './DraftReviewView': { DraftReviewView: Placeholder },
   });
-  return { load, first, second, values, errors, appended, generations, focusCalls, notices, speech, get speechCancels() { return speechCancels; }, deliverSpeech: (...args) => deliverSpeech(...args), runEffects() { effects.splice(0).forEach(callback => callback()); }, get active() { return active; } };
+  return { load, first, second, get unsaved() { return unsaved; }, values, errors, appended, generations, focusCalls, notices, speech, get speechCancels() { return speechCancels; }, deliverSpeech: (...args) => deliverSpeech(...args), runEffects() { effects.splice(0).forEach(callback => callback()); }, get active() { return active; } };
 }
 function findNodes(node, type) {
   if (!node || typeof node !== 'object') return [];
@@ -226,5 +228,21 @@ test('required field errors are hidden only during its own dictation and validat
     f.deliverSpeech({ eventId: 'one', field: 'event' }, 'Valid spoken event');
     assert.equal(f.errors.events[0], undefined);
     assert.equal(f.values[0].event, 'Valid spoken event');
+  }
+});
+
+test('only meaningful unsaved observation or review text activates the leave warning', () => {
+  const empty = event('empty', '   ');
+  for (const [events, draft, expected] of [
+    [[empty], null, false],
+    [[empty, event('other', '   ')], { cognition: '', behavior: '' }, false],
+    [[empty, event('other', '가상 사건')], null, true],
+    [[{ ...empty, action: '도움을 드림' }], null, true],
+    [[{ ...empty, emotion: '차분함' }], null, true],
+    [[empty], { cognition: '직접 쓴 합성 초안', behavior: '' }, true],
+  ]) {
+    const fixture = formFixture({ events, draft, watchCurrent: true });
+    render(fixture);
+    assert.equal(fixture.unsaved, expected);
   }
 });
