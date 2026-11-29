@@ -67,7 +67,7 @@
 :root {
   --dialog-radius: 1rem;
   --dialog-padding: 2rem;
-  --dialog-section-gap: 3rem;
+  --dialog-section-gap: 1.5rem;
   --dialog-body-clearance: 0.5rem;
   --dialog-actions-gap: 1rem;
   --background: oklch(1 0 0);

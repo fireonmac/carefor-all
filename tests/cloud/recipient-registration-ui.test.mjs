@@ -9,7 +9,7 @@ function nodes(node, predicate) {
   if (Array.isArray(node)) return node.flatMap(child => nodes(child, predicate));
   return [...(predicate(node) ? [node] : []), ...nodes(node.props?.children, predicate)];
 }
-const ui = Object.fromEntries(['Dialog', 'DialogContent', 'DialogHeader', 'DialogTitle', 'DialogFooter', 'DialogTrigger', 'DialogBody'].map(name => [name, name]));
+const ui = Object.fromEntries(['Dialog', 'DialogCancel', 'DialogContent', 'DialogHeader', 'DialogTitle', 'DialogFooter', 'DialogTrigger', 'DialogBody'].map(name => [name, name]));
 const example = { todayStr: '2026-11-11', status: 'duplicate', suggestedName: '합성 어르신 (2)',
   matches: [{ id: 'synthetic-id', name: '합성 어르신', weeklyRecords: ['2026-11-09'] }],
   weekDates: Array.from({ length: 7 }, (_, i) => ({ dayName: ['월', '화', '수', '목', '금', '토', '일'][i], dateStr: `2026-11-${String(9 + i).padStart(2, '0')}`, isFuture: false })),
@@ -85,6 +85,7 @@ test('name correction returns to the input and pending requests cannot dismiss o
   assert.equal(nodes(f.render(), node => node.type === 'form').length, 1);
   f.mutation.isPending = true;
   tree = f.render(); tree.props.onOpenChange(false);
+  assert.equal(nodes(tree, node => node.type === 'DialogCancel')[0].props.disabled, true);
   nodes(tree, node => node.type === 'form')[0].props.onSubmit();
   assert.equal(f.calls.length, 1); assert.equal(f.render().props.open, true);
 });

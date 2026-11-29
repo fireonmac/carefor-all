@@ -23,6 +23,21 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
+function DialogCancel({
+  children = "취소",
+  ...props
+}: Omit<React.ComponentProps<typeof DialogPrimitive.Close>, "render">) {
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-cancel"
+      render={<Button type="button" variant="ghost" className="min-h-12 text-foreground focus-visible:ring-foreground/70" />}
+      {...props}
+    >
+      {children}
+    </DialogPrimitive.Close>
+  )
+}
+
 function DialogOverlay({
   className,
   ...props
@@ -112,11 +127,7 @@ function DialogFooter({
       )}
       {...props}
     >
-      {showCloseButton && (
-        <DialogPrimitive.Close render={<Button type="button" variant="ghost" />}>
-          취소
-        </DialogPrimitive.Close>
-      )}
+      {showCloseButton && <DialogCancel />}
       {children}
     </div>
   )
@@ -166,6 +177,7 @@ function DialogBody({
 
 export {
   Dialog,
+  DialogCancel,
   DialogClose,
   DialogContent,
   DialogDescription,

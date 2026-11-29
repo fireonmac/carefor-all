@@ -3,6 +3,7 @@
 import { useRef, type ReactElement, type ComponentProps } from 'react';
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -47,7 +48,7 @@ export function ConfirmDeleteModal({
         </DialogBody>
 
         <DialogFooter showCloseButton={false}>
-          <Button ref={cancelRef} type="button" variant="secondary" className="w-full sm:w-auto" disabled={isLoading} onClick={() => onOpenChange(false)}>취소</Button>
+          <DialogCancel ref={cancelRef} className="w-full sm:w-auto" disabled={isLoading} />
           <Button
             type="button"
             variant="destructive"

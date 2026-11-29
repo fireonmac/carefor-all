@@ -50,7 +50,7 @@ test('management menu opens separate edit and delete dialogs without triggering 
 
 
 test('only the final delete confirmation action uses the destructive button style', () => {
-  const ui = Object.fromEntries(['Dialog', 'DialogContent', 'DialogHeader', 'DialogTitle', 'DialogFooter', 'DialogTrigger', 'DialogBody', 'DialogDescription'].map(name => [name, name]));
+  const ui = Object.fromEntries(['Dialog', 'DialogCancel', 'DialogContent', 'DialogHeader', 'DialogTitle', 'DialogFooter', 'DialogTrigger', 'DialogBody', 'DialogDescription'].map(name => [name, name]));
   const Modal = sourceLoader({
     react: { ...React, useRef: () => ({ current: null }) },
     '@/components/ui/dialog': ui, '@/components/ui/button': { Button: 'Button' },
@@ -59,5 +59,6 @@ test('only the final delete confirmation action uses the destructive button styl
   const buttons = nodes(tree, node => node.type === 'Button');
   assert.equal(buttons.filter(node => node.props.variant === 'destructive').length, 1);
   assert.equal(buttons.find(node => node.props.variant === 'destructive').props.children, '삭제하기');
-  assert.equal(buttons.find(node => node.props.children === '취소').props.variant, 'secondary');
+  const [cancel] = nodes(tree, node => node.type === 'DialogCancel');
+  assert.equal(cancel.props.ref, nodes(tree, node => node.type === 'DialogContent')[0].props.initialFocus);
 });

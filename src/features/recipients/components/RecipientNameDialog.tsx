@@ -12,7 +12,7 @@ import { useSaveRecipientName } from './useRecipientMutations';
 import { DuplicateRecipientReview, type DuplicateRegistration } from './DuplicateRecipientReview';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger, DialogBody } from '@/components/ui/dialog';
+import { Dialog, DialogCancel, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger, DialogBody } from '@/components/ui/dialog';
 
 export function RecipientNameDialog({ open, onOpenChange, recipient, trigger, finalFocus }: {
   open: boolean;
@@ -79,7 +79,7 @@ export function RecipientNameDialog({ open, onOpenChange, recipient, trigger, fi
             <Button type="button" variant="secondary" className="w-full sm:w-auto" disabled={mutation.isPending} onClick={() => { setReview(null); mutation.reset(); }}>뒤로</Button>
             <Button type="button" className="w-full sm:w-auto" disabled={mutation.isPending} onClick={() => void submit(true)()}>{mutation.isPending ? '저장 중...' : recipient ? '이 이름으로 저장' : '계속 등록'}</Button>
           </> : <>
-            <Button type="button" variant="secondary" className="w-full sm:w-auto" disabled={mutation.isPending} onClick={() => closeForm()}>취소</Button>
+            <DialogCancel className="w-full sm:w-auto" disabled={mutation.isPending} />
             <Button type="submit" form="recipient-name-form" className="w-full sm:w-auto" disabled={mutation.isPending}>{mutation.isPending ? '저장 중...' : recipient ? '저장' : '등록'}</Button>
           </>}
         </DialogFooter>
