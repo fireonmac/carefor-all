@@ -12,6 +12,7 @@ test('manual entry opens editable fields and saves without any AI generation', (
   let draft = null, saved = null, aiCalls = 0;
   const Placeholder = () => null; const Review = () => null;
   const Form = sourceLoader({
+    '@/components/RecordNavigation': { useUnsavedRecord() {} },
     react: { useState: value => [value, () => {}], useEffect() {} },
     'react-hook-form': { useForm: () => ({ control: {}, handleSubmit: fn => fn, setValue() {}, reset() {}, formState: { errors: {} } }),
       useFieldArray: () => ({ fields: [], append() {}, remove() {} }), useWatch: () => [] },

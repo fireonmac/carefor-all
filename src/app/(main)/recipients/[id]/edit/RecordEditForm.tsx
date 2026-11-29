@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { updateDailyRecord } from '../actions';
 import { useRouter } from 'next/navigation';
+import { useRecordNavigation, useUnsavedRecord } from '@/components/RecordNavigation';
 import { BackButton } from '@/components/BackButton';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -21,13 +22,17 @@ export function RecordEditForm({ record, recipientId, recipientName, date }: { r
   const { showSuccess, showError } = useToast();
   const [saving, startTransition] = useTransition();
 
+  const { blockLeave, setDirty } = useRecordNavigation();
+  useUnsavedRecord(cognition !== (record.cognitionContent ?? '') || behavior !== (record.behaviorContent ?? ''));
+
+  const backToRecord = () => router.push(`/recipients/${recipientId}?date=${date}`);
   const handleSave = () => {
     startTransition(async () => {
       try {
         await updateDailyRecord(record.id, cognition, behavior);
         showSuccess('성공적으로 수정되었습니다.');
-        router.push(`/recipients/${recipientId}?date=${date}`);
-        router.refresh();
+        setDirty(false);
+        backToRecord();
       } catch {
         showError('수정에 실패했습니다.');
       }
@@ -57,6 +62,7 @@ export function RecordEditForm({ record, recipientId, recipientName, date }: { r
               autoComplete="off"
               aria-labelledby={`edit-${key}-label`}
               className="text-xl pb-12 min-h-[200px]"
+              readOnly={saving}
               value={values[key]}
               maxLength={1000}
               onChange={(e) => setters[key](e.target.value)}
@@ -70,7 +76,7 @@ export function RecordEditForm({ record, recipientId, recipientName, date }: { r
 
       <div className="flex justify-end gap-6 border-t border-border pt-8">
         <Button
-          onClick={() => router.push(`/recipients/${recipientId}?date=${date}`)}
+          onClick={() => { if (!blockLeave(backToRecord)) backToRecord(); }}
           variant="ghost"
         >
           취소

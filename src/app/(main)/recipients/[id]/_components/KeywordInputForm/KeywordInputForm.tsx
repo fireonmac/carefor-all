@@ -10,6 +10,7 @@ import { appendDictation } from './speechRecognition';
 import { EventInputItem } from './EventInputItem';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/useToast';
+import { useUnsavedRecord } from '@/components/RecordNavigation';
 import { useRouter } from 'next/navigation';
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -67,6 +68,8 @@ export function KeywordInputForm({ recipientId, targetDate }: { recipientId: str
   // 2. API 통신 훅 (생성 및 저장)
   const { generateDraft, draft, setDraft, isGenerating } = useGenerateDailyDraft(recipientId);
   const saveMut = useSaveDailyRecordMutation();
+  const hasUnsavedNotes = events.some(({ event, emotion, action }) => Boolean(event.trim() || emotion.trim() || action.trim()));
+  useUnsavedRecord(hasUnsavedNotes || Boolean(draft?.behavior.trim() || draft?.cognition.trim()));
 
   const todayStr = getKSTDateStr(new Date());
   const isFuture = targetDate > todayStr;

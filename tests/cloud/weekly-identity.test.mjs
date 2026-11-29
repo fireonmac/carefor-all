@@ -5,6 +5,7 @@ import { sourceLoader } from './load-source.mjs';
 const Placeholder = () => null;
 const WeeklyReport = () => null;
 const Page = sourceLoader({
+  '@/components/RecordNavigation': { RecordNavigationLink: Placeholder },
   '@/db': { db: new Proxy({}, { get() { throw new Error('Unexpected database access in UI test'); } }) },
   './queries': {
     getRecipientOr404: async (id) => ({ id, name: '합성 대상자', canEdit: true, canManage: false }),

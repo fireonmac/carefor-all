@@ -16,7 +16,7 @@ const example = { todayStr: '2026-11-11', status: 'duplicate', suggestedName: 'í
 };
 
 test('duplicate review reuses the exact list status component, including red missing-day dots', () => {
-  const load = sourceLoader({ 'next/link': { __esModule: true, default: 'a' } });
+  const load = sourceLoader({ '@/components/RecordNavigation': { RecordNavigationLink: 'a' } });
   const Review = load('src/features/recipients/components/DuplicateRecipientReview.tsx').DuplicateRecipientReview;
   const Status = load('src/features/recipients/components/RecipientWeekStatus.tsx').RecipientWeekStatus;
   const html = renderToStaticMarkup(React.createElement(Review, { review: example }));

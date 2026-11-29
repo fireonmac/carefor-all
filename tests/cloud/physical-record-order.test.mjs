@@ -73,6 +73,7 @@ function nodes(node, predicate) {
 function label(node) { return (Array.isArray(node.props.children) ? node.props.children : [node.props.children]).join(''); }
 function uiLoader(extra = {}) {
   return sourceLoader({
+    '@/components/RecordNavigation': { useUnsavedRecord() {}, useRecordNavigation: () => ({ setDirty() {}, blockLeave: () => false }) },
     react: { ...React, useState: value => [value, () => {}], useTransition: () => [false, callback => callback()] },
     'next/navigation': { useRouter: () => ({ push() {}, refresh() {} }) },
     '@/hooks/useToast': { useToast: () => ({ showSuccess() {}, showError() {} }) },

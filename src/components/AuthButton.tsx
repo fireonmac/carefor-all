@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import { useRecordNavigation } from "@/components/RecordNavigation";
 import { LogOut, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,6 +18,15 @@ import { Button } from "@/components/ui/button";
 
 export function AuthButton() {
   const { data: session, isPending } = authClient.useSession();
+
+  const { blockLeave, setDirty } = useRecordNavigation();
+  const signOut = async () => {
+    const result = await authClient.signOut();
+    if (!result.error) {
+      setDirty(false);
+      window.location.replace('/login');
+    }
+  };
 
   if (isPending) {
     return <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />;
@@ -51,10 +61,7 @@ export function AuthButton() {
           </DropdownMenuGroup>
           <DropdownMenuSeparator className="my-1 border-border" />
           <DropdownMenuItem 
-            onClick={async () => {
-              const result = await authClient.signOut();
-              if (!result.error) window.location.replace('/login');
-            }}
+            onClick={() => { if (!blockLeave(signOut)) void signOut(); }}
             className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium cursor-pointer rounded-lg"
           >
             <LogOut className="w-4 h-4" />

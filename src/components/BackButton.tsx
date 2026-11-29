@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { RecordNavigationLink as Link } from '@/components/RecordNavigation';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 

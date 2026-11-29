@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { RecordNavigationLink as Link } from '@/components/RecordNavigation';
 import type { addRecipient } from '../actions';
 import { RecipientWeekStatus } from './RecipientWeekStatus';
 import { ArrowUpRight } from 'lucide-react';
