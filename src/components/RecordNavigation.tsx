@@ -7,8 +7,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getKSTDateStr } from '@/lib/dateUtils';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogAction, DialogBody, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type Leave = () => void;
 const RecordNavigation = createContext<{
@@ -84,14 +83,18 @@ export function RecordNavigationProvider({ children }: { children: ReactNode }) 
       {children}
       <Dialog open={pending !== null} onOpenChange={open => { if (!open) setPending(null); }}>
         <DialogContent initialFocus={stayButton} finalFocus={returnFocus}>
-          <DialogHeader showCloseButton={false}><DialogTitle>저장하지 않고 나갈까요?</DialogTitle></DialogHeader>
-          <DialogBody><DialogDescription>이 화면을 나가면 저장하지 않은 기록이 사라져요.</DialogDescription></DialogBody>
-          <DialogFooter showCloseButton={false}>
-            <Button type="button" variant="secondary" ref={stayButton} onClick={() => setPending(null)}>계속 작성</Button>
-            <Button type="button" variant="destructive" onClick={() => {
+          <DialogHeader showCloseButton={false}>
+            <DialogTitle>저장하지 않은 내용이 있어요</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <DialogDescription>지금 나가면 이번에 적거나 고친 내용이 사라져요.</DialogDescription>
+          </DialogBody>
+          <DialogFooter showCloseButton={false} className="flex-row justify-end max-sm:*:shrink max-sm:*:px-3 max-sm:*:tracking-normal max-sm:*:whitespace-normal max-sm:*:break-keep">
+            <DialogCancel ref={stayButton}>계속 작성</DialogCancel>
+            <DialogAction type="button" onClick={() => {
               setPending(null);
               pending?.();
-            }}>저장하지 않고 나가기</Button>
+            }}>저장하지 않고 나가기</DialogAction>
           </DialogFooter>
         </DialogContent>
       </Dialog>

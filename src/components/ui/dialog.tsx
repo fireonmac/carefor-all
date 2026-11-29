@@ -23,6 +23,34 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
+function DialogAction({ children, ...props }: React.ComponentProps<typeof Button>) {
+  return (
+    <Button {...props}>
+      {typeof children === "string" ? (
+        // The invisible copy reserves the original label width and touch target.
+        <span data-label={children} className="grid before:invisible before:[grid-area:1/1] before:content-[attr(data-label)]">
+          <span className="[grid-area:1/1] tracking-normal sm:tracking-wider">{children}</span>
+        </span>
+      ) : children}
+    </Button>
+  )
+}
+
+function DialogCancel({
+  children = "취소",
+  ...props
+}: Omit<React.ComponentProps<typeof DialogPrimitive.Close>, "render">) {
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-cancel"
+      render={<DialogAction type="button" variant="ghost" className="min-h-12 text-foreground focus-visible:ring-foreground/70" />}
+      {...props}
+    >
+      {children}
+    </DialogPrimitive.Close>
+  )
+}
+
 function DialogOverlay({
   className,
   ...props
@@ -112,11 +140,7 @@ function DialogFooter({
       )}
       {...props}
     >
-      {showCloseButton && (
-        <DialogPrimitive.Close render={<Button type="button" variant="ghost" />}>
-          취소
-        </DialogPrimitive.Close>
-      )}
+      {showCloseButton && <DialogCancel />}
       {children}
     </div>
   )
@@ -166,6 +190,8 @@ function DialogBody({
 
 export {
   Dialog,
+  DialogAction,
+  DialogCancel,
   DialogClose,
   DialogContent,
   DialogDescription,

@@ -3,13 +3,14 @@
 import { useRef, type ReactElement, type ComponentProps } from 'react';
 import {
   Dialog,
+  DialogAction,
+  DialogCancel,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
   DialogTrigger, DialogBody, DialogDescription
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 
 interface ConfirmDeleteModalProps {
   open: boolean;
@@ -47,8 +48,8 @@ export function ConfirmDeleteModal({
         </DialogBody>
 
         <DialogFooter showCloseButton={false}>
-          <Button ref={cancelRef} type="button" variant="secondary" className="w-full sm:w-auto" disabled={isLoading} onClick={() => onOpenChange(false)}>취소</Button>
-          <Button
+          <DialogCancel ref={cancelRef} className="w-full sm:w-auto" disabled={isLoading} />
+          <DialogAction
             type="button"
             variant="destructive"
             className="w-full sm:w-auto"
@@ -56,7 +57,7 @@ export function ConfirmDeleteModal({
             disabled={isLoading}
           >
             {isLoading ? '삭제 중...' : '삭제하기'}
-          </Button>
+          </DialogAction>
         </DialogFooter>
       </DialogContent>
     </Dialog>
