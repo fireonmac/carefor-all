@@ -9,7 +9,7 @@ function nodes(node, predicate) {
   if (Array.isArray(node)) return node.flatMap(child => nodes(child, predicate));
   return [...(predicate(node) ? [node] : []), ...nodes(node.props?.children, predicate)];
 }
-const ui = Object.fromEntries(['Dialog', 'DialogCancel', 'DialogContent', 'DialogHeader', 'DialogTitle', 'DialogFooter', 'DialogTrigger', 'DialogBody'].map(name => [name, name]));
+const ui = Object.fromEntries(['Dialog', 'DialogAction', 'DialogCancel', 'DialogContent', 'DialogHeader', 'DialogTitle', 'DialogFooter', 'DialogTrigger', 'DialogBody'].map(name => [name, name]));
 const example = { todayStr: '2026-11-11', status: 'duplicate', suggestedName: '합성 어르신 (2)',
   matches: [{ id: 'synthetic-id', name: '합성 어르신', weeklyRecords: ['2026-11-09'] }],
   weekDates: Array.from({ length: 7 }, (_, i) => ({ dayName: ['월', '화', '수', '목', '금', '토', '일'][i], dateStr: `2026-11-${String(9 + i).padStart(2, '0')}`, isFuture: false })),
@@ -49,7 +49,7 @@ function registrationFixture() {
     './useRecipientMutations': { useSaveRecipientName: () => mutation },
     'next/navigation': { useRouter: () => ({ refresh() {} }) },
     './DuplicateRecipientReview': { DuplicateRecipientReview: 'Review' },
-    '@/components/ui/dialog': ui, '@/components/ui/input': { Input: 'Input' }, '@/components/ui/button': { Button: 'Button' },
+    '@/components/ui/dialog': ui, '@/components/ui/input': { Input: 'Input' },
   });
   const Component = load('src/features/recipients/components/RecipientNameDialog.tsx').RecipientNameDialog;
   return { calls, invalidations, mutation,
@@ -68,7 +68,7 @@ test('registration switches within the same modal and requires an explicit conti
   assert.equal(nodes(tree, node => node.type === 'DialogContent').length, 1);
   assert.equal(nodes(tree, node => node.type === 'form').length, 0);
   assert.deepEqual(nodes(tree, node => node.type === 'Review')[0].props.review, example);
-  const buttons = nodes(tree, node => node.type === 'Button');
+  const buttons = nodes(tree, node => node.type === 'DialogAction');
   f.setResult({ status: 'created', name: '합성 어르신 (2)', id: 'new-id', success: true });
   buttons.find(node => node.props.children === '계속 등록').props.onClick(); await f.completed();
   assert.equal(f.calls[1].confirmDuplicate, true);
@@ -81,7 +81,7 @@ test('name correction returns to the input and pending requests cannot dismiss o
   f.render().props.onOpenChange(true);
   let tree = f.render(); nodes(tree, node => node.type === 'form')[0].props.onSubmit(); await f.completed();
   tree = f.render();
-  nodes(tree, node => node.type === 'Button' && node.props.children === '뒤로')[0].props.onClick();
+  nodes(tree, node => node.type === 'DialogAction' && node.props.children === '뒤로')[0].props.onClick();
   assert.equal(nodes(f.render(), node => node.type === 'form').length, 1);
   f.mutation.isPending = true;
   tree = f.render(); tree.props.onOpenChange(false);

@@ -7,8 +7,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getKSTDateStr } from '@/lib/dateUtils';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogBody, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogAction, DialogBody, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type Leave = () => void;
 const RecordNavigation = createContext<{
@@ -92,10 +91,10 @@ export function RecordNavigationProvider({ children }: { children: ReactNode }) 
           </DialogBody>
           <DialogFooter showCloseButton={false} className="flex-row justify-end max-sm:*:shrink max-sm:*:px-3 max-sm:*:tracking-normal max-sm:*:whitespace-normal max-sm:*:break-keep">
             <DialogCancel ref={stayButton}>계속 작성</DialogCancel>
-            <Button type="button" onClick={() => {
+            <DialogAction type="button" onClick={() => {
               setPending(null);
               pending?.();
-            }}>저장하지 않고 나가기</Button>
+            }}>저장하지 않고 나가기</DialogAction>
           </DialogFooter>
         </DialogContent>
       </Dialog>
